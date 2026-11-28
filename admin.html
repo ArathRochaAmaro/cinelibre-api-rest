@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CineLibre | Administración</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="bg-light d-flex flex-column min-vh-100" data-pagina="admin">
+
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-cinelibre-dark">
+      <div class="container">
+        <span class="navbar-brand fw-bold">
+          <i class="bi bi-film me-2 text-warning"></i>CineLibre
+        </span>
+        <div class="d-flex align-items-center gap-3 text-white ms-auto">
+          <span class="small" id="infoSesion"></span>
+          <button type="button" class="btn btn-outline-warning btn-sm" id="btnCerrarSesion">
+            Salir
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="container py-4 flex-grow-1">
+    <div id="alertaGlobal"></div>
+
+    <!-- Encabezado sencillo -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+      <div>
+        <h1 class="h4 fw-bold mb-1">Administración de Cartelera y Usuarios</h1>
+      </div>
+      <button type="button" class="btn btn-cinelibre btn-sm" data-bs-toggle="modal" data-bs-target="#modalPelicula" id="btnNuevaPelicula">
+        Agregar Pelicula Nueva
+      </button>
+    </div>
+    
+
+    <!-- Pestañas simples -->
+    <ul class="nav nav-tabs mb-4" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active fw-semibold" data-bs-toggle="tab" data-bs-target="#tabPeliculas" type="button" role="tab">
+          Películas (<span id="totalPeliculasBadge">0</span>)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabUsuarios" type="button" role="tab">
+          Usuarios (<span id="totalUsuariosBadge">0</span>)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link fw-semibold" data-bs-toggle="tab" data-bs-target="#tabVentas" type="button" role="tab">
+          Ventas (<span id="totalVentasBadge">0</span>)
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- PESTAÑA 1: PELÍCULAS (CATÁLOGO API + PELÍCULAS NUEVAS ABAJO) -->
+      <div class="tab-pane fade show active" id="tabPeliculas" role="tabpanel">
+        <div class="mb-3" style="max-width: 420px;">
+          <label for="buscadorAdmin" class="visually-hidden">Buscar película</label>
+          <input type="text" id="buscadorAdmin" class="form-control" placeholder="Buscar por título o director...">
+        </div>
+
+        <!-- Bloque 1: Catálogo por defecto de la API -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h6 fw-bold mb-0 text-primary">
+              <i class="bi bi-cloud-check me-2"></i>Catálogo CineLibre (API por defecto)
+            </h2>
+            <span class="badge bg-primary-subtle text-primary" id="contadorApiAdmin">0 películas</span>
+          </div>
+          <div class="card-body p-0 table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Póster</th>
+                  <th>Película</th>
+                  <th>Director</th>
+                  <th>Año</th>
+                  <th>Precio</th>
+                  <th>Cupo</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaApiPeliculas"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bloque 2 (abajito): Películas Nuevas agregadas -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h2 class="h6 fw-bold mb-0 text-success">
+              <i class="bi bi-stars me-2"></i>Películas Nuevas (Agregadas)
+            </h2>
+            <span class="badge bg-success-subtle text-success" id="contadorNuevasAdmin">0 películas</span>
+          </div>
+          <div class="card-body p-0 table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Póster</th>
+                  <th>Película</th>
+                  <th>Director</th>
+                  <th>Año</th>
+                  <th>Precio</th>
+                  <th>Cupo</th>
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tablaNuevasPeliculas"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 2: USUARIOS -->
+      <div class="tab-pane fade" id="tabUsuarios" role="tabpanel">
+        <div class="row g-4">
+          <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white fw-bold">Registrar Usuario</div>
+              <div class="card-body">
+                <form id="formAdminUsuario">
+                  <div class="mb-2">
+                    <label for="adminRegUsuario" class="form-label small fw-semibold">Usuario</label>
+                    <input type="text" id="adminRegUsuario" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="mb-2">
+                    <label for="adminRegPass" class="form-label small fw-semibold">Contraseña</label>
+                    <input type="password" id="adminRegPass" class="form-control form-control-sm" required>
+                  </div>
+                  <div class="mb-3">
+                    <label for="adminRegRol" class="form-label small fw-semibold">Rol</label>
+                    <select id="adminRegRol" class="form-select form-select-sm">
+                      <option value="Usuario final">Usuario final</option>
+                      <option value="Administrador">Administrador</option>
+                    </select>
+                  </div>
+                  <button type="submit" class="btn btn-cinelibre btn-sm w-100">Guardar Usuario</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+              <div class="card-header bg-white fw-bold">Lista de Usuarios</div>
+              <div class="card-body p-0 table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>Usuario</th>
+                      <th>Rol</th>
+                      <th>Vista</th>
+                      <th class="text-end">Eliminar</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaAdminUsuarios"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA 3: VENTAS -->
+      <div class="tab-pane fade" id="tabVentas" role="tabpanel">
+        <div class="card border-0 shadow-sm">
+          <div class="card-body p-0 table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Folio</th>
+                  <th>Fecha</th>
+                  <th>Cliente</th>
+                  <th>Película</th>
+                  <th>Boletos</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody id="tablaVentasGlobales"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bg-white border-top text-center text-muted small py-3 mt-4">
+    CineLibre • Aplicaciones Web • Grupo LDSM402
+  </footer>
+
+  <!-- MODAL ALTA / EDICIÓN DE PELÍCULA -->
+  <div class="modal fade" id="modalPelicula" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="formPelicula">
+          <div class="modal-header bg-cinelibre-dark text-white">
+            <h2 class="modal-title h6" id="tituloModalPelicula">Agregar Película Nueva</h2>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="peliculaId">
+            <input type="hidden" id="peliculaOrigen">
+            <div class="mb-2">
+              <label for="peliculaTitulo" class="form-label small fw-semibold">Título *</label>
+              <input type="text" class="form-control form-control-sm" id="peliculaTitulo" required>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label for="peliculaOriginal" class="form-label small fw-semibold">Título original</label>
+                <input type="text" class="form-control form-control-sm" id="peliculaOriginal">
+              </div>
+              <div class="col-6">
+                <label for="peliculaDirector" class="form-label small fw-semibold">Director *</label>
+                <input type="text" class="form-control form-control-sm" id="peliculaDirector" required>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-4">
+                <label for="peliculaAnio" class="form-label small fw-semibold">Año *</label>
+                <input type="number" class="form-control form-control-sm" id="peliculaAnio" min="1980" max="2030" value="2026" required>
+              </div>
+              <div class="col-4">
+                <label for="peliculaDuracion" class="form-label small fw-semibold">Minutos *</label>
+                <input type="number" class="form-control form-control-sm" id="peliculaDuracion" min="1" value="110" required>
+              </div>
+              <div class="col-4">
+                <label for="peliculaScore" class="form-label small fw-semibold">Puntaje *</label>
+                <input type="number" class="form-control form-control-sm" id="peliculaScore" min="0" max="100" value="95" required>
+              </div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label for="peliculaPrecio" class="form-label small fw-semibold">Precio boleto (MXN) *</label>
+                <input type="number" class="form-control form-control-sm" id="peliculaPrecio" min="10" step="5" value="90" required>
+              </div>
+              <div class="col-6">
+                <label for="peliculaCupo" class="form-label small fw-semibold">Boletos disponibles *</label>
+                <input type="number" class="form-control form-control-sm" id="peliculaCupo" min="0" value="35" required>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label for="peliculaImagen" class="form-label small fw-semibold">URL de imagen (opcional)</label>
+              <input type="url" class="form-control form-control-sm" id="peliculaImagen" placeholder="https://...">
+            </div>
+            <div class="mb-0">
+              <label for="peliculaDescripcion" class="form-label small fw-semibold">Descripción *</label>
+              <textarea class="form-control form-control-sm" id="peliculaDescripcion" rows="3" required></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-cinelibre btn-sm">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/funciones.js"></script>
+</body>
+</html>

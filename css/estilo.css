@@ -1,0 +1,73 @@
+/* Estilos sencillos CineLibre - Grupo LDSM402 */
+:root {
+  --cinelibre-primary: #1b4965;
+  --cinelibre-secondary: #5fa8d3;
+}
+
+.bg-cinelibre-login {
+  background: linear-gradient(135deg, #1b4965 0%, #3d7ea6 50%, #8ecae6 100%);
+}
+
+.bg-cinelibre-dark {
+  background-color: var(--cinelibre-primary) !important;
+}
+
+.btn-cinelibre {
+  background-color: var(--cinelibre-primary);
+  color: #ffffff;
+  border: none;
+}
+
+.btn-cinelibre:hover {
+  background-color: #13354a;
+  color: #ffffff;
+}
+
+.card-pelicula {
+  border-radius: 10px;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+
+.card-pelicula:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1) !important;
+}
+
+.poster-card {
+  height: 270px;
+  object-fit: cover;
+  width: 100%;
+  background-color: #e2e8f0;
+}
+
+.poster-thumb {
+  width: 42px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* Flechita desplegable que gira al abrir la descripción */
+.btn-desplegar .flecha-icono {
+  transition: transform 0.2s ease;
+}
+
+.btn-desplegar[aria-expanded="true"] .flecha-icono {
+  transform: rotate(180deg);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #contenidoFacturaImprimible,
+  #contenidoFacturaImprimible * {
+    visibility: visible;
+  }
+  #contenidoFacturaImprimible {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}
